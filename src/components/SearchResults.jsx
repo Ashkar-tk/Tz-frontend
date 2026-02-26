@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { FaBus, FaClock, FaLongArrowAltRight, FaHeart, FaRupeeSign, FaCheckCircle, FaDownload, FaBan } from 'react-icons/fa';
 import { searchBusAPI, initiatePaymentAPI, verifyPaymentAPI, toggleFavoriteAPI, myFavoritesAPI } from '../api/fetchApi';
@@ -23,9 +23,7 @@ export default function SearchResults() {
     const [buses, setBuses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [favorites, setFavorites] = useState([]);
-    const [showModal, setShowModal] = useState(false);
-    const [selectedRoute, setSelectedRoute] = useState(null);
-    const [timelineData, setTimelineData] = useState([]);
+    
 
     const [showBookModal, setShowBookModal] = useState(false);
     const [bookingStep, setBookingStep] = useState('select');
@@ -36,6 +34,8 @@ export default function SearchResults() {
     const [bookTo, setBookTo] = useState('');
     const [ticketPrice, setTicketPrice] = useState(0);
     const [generatedTicket, setGeneratedTicket] = useState(null);
+
+
 
     useEffect(() => {
         fetchBuses();
@@ -69,19 +69,6 @@ export default function SearchResults() {
         }
     };
 
-    const handleShowTimeline = (route) => {
-        setSelectedRoute(route);
-        const start = { name: route.start_location, type: 'start', time: route.trips[0]?.start_time?.slice(0, 5) };
-        const intermediates = (route.stop_list || []).map(stop => ({
-            name: stop.location_name,
-            type: 'stop',
-            time: ''
-        }));
-        const end = { name: route.end_location, type: 'end', time: route.trips[0]?.end_time?.slice(0, 5) };
-
-        setTimelineData([start, ...intermediates, end]);
-        setShowModal(true);
-    };
 
     const handleToggleFavorite = async (routeId) => {
         const token = localStorage.getItem('token');
@@ -237,6 +224,8 @@ export default function SearchResults() {
         } catch (err) { toast.error("Failed to generate PDF."); }
     };
 
+
+    
     return (
         <div className="search-results-page">
             <Header />
@@ -283,7 +272,7 @@ export default function SearchResults() {
                                         <button
                                             className={`live-timeline-btn-custom ${(!route.is_booking_open || route.effective_status !== 'active') ? 'disabled-btn' : ''}`}
                                             style={{ borderRadius: '29px', opacity: (!route.is_booking_open || route.effective_status !== 'active') ? 0.6 : 1 }}
-                                            onClick={() => handleShowTimeline(route)}
+                                            onClick={() => navigate(`/track/${route.id}`)}
                                             disabled={!route.is_booking_open || route.effective_status !== 'active'}
                                         >
                                             <IoLocationSharp className="btn-icon-inside" /> Track Bus
@@ -334,38 +323,6 @@ export default function SearchResults() {
                     </div>
                 )}
             </div>
-
-            {/* Timeline Modal */}
-            {showModal && (
-                <div className="modal-overlay" onClick={() => setShowModal(false)}>
-                    <div className="modal-content-custom" onClick={e => e.stopPropagation()}>
-                        <div className="modal-header-custom">
-                            <h5>{selectedRoute?.bus_name} <small>Timeline</small></h5>
-                            <button className="close-btn" onClick={() => setShowModal(false)}>&times;</button>
-                        </div>
-                        <div className="modal-body-custom">
-                            {timelineData.map((stop, index) => (
-                                <div key={index} className="timeline-item">
-                                    <div className="timeline-visual">
-                                        <div className="dot" style={{
-                                            backgroundColor: stop.type === 'start' ? 'green' : stop.type === 'end' ? BRAND_RED : '#6c757d'
-                                        }}></div>
-                                        {index !== timelineData.length - 1 && <div className="line"></div>}
-                                    </div>
-                                    <div className="timeline-text">
-                                        <div className={`stop-name ${stop.type === 'stop' ? 'secondary' : ''}`}>{stop.name}</div>
-                                        {stop.time && <small className="stop-time"><FaClock /> {stop.time}</small>}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="modal-footer-custom">
-                            <button className="btn-secondary-custom" onClick={() => setShowModal(false)}>Close</button>
-                            <button className="btn-primary-custom" onClick={() => { setShowModal(false); handleBookClick(selectedRoute); }}>Book Ticket</button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Booking Modal */}
             {showBookModal && (

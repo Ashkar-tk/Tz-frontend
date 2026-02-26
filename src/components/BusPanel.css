@@ -273,3 +273,36 @@ button { cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
     .tab-btn { padding: 8px 10px; font-size: 0.85rem; }
     .route-locations { font-size: 1rem; }
 }
+
+.btn-start-trip, .btn-stop-trip {
+    padding: 6px 15px;
+    border-radius: 50px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-block;
+}
+
+/* Green for start */
+.btn-start-trip { background: var(--success); color: white; }
+
+/* Light for stop */
+.btn-stop-trip { background: #e9ecef; color: #495057; }
+
+/* Hover effect */
+.btn-start-trip:hover { opacity: 0.9; }
+.btn-stop-trip:hover { opacity: 0.9; }
+
+
+.trip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px; /* spacing between trips */
+}
+
+.trip-action {
+    display: flex;
+    gap: 8px;
+}

@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { getRoutesAPI, deleteRouteAPI, toggleRouteStatusAPI } from '../api/fetchApi';
 import './BusPanel.css';
+import { startTripAPI, updateBusLocationAPI } from '../api/fetchApi';
+
 
 export default function BusPanel() {
   const navigate = useNavigate();
@@ -14,6 +16,12 @@ export default function BusPanel() {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedRouteForStatus, setSelectedRouteForStatus] = useState(null);
   const [selectedStatusOption, setSelectedStatusOption] = useState('');
+
+  // ETA
+  const [liveTripId, setLiveTripId] = useState(null);
+  const [gpsInterval, setGpsInterval] = useState(null);
+
+
 
   useEffect(() => {
     fetchRoutes();
@@ -65,6 +73,62 @@ export default function BusPanel() {
     toast.success("Logged out successfully");
     navigate('/login');
   };
+
+
+
+  // =====FOR ETA ==========
+
+ const startLiveTrip = async (tripId) => {
+  if (!navigator.geolocation) {
+    toast.error("Geolocation not supported.");
+    return;
+  }
+
+  try {
+    // 1️⃣ Create live tracking record in backend
+    await startTripAPI(tripId);
+
+    setLiveTripId(tripId);
+
+    // 2️⃣ Start sending GPS every 5 seconds
+    const interval = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            await updateBusLocationAPI(
+              tripId,
+              position.coords.latitude,
+              position.coords.longitude
+            );
+          } catch (err) {
+            console.error("GPS send error:", err);
+          }
+        },
+        (error) => {
+          console.error("GPS error:", error);
+        }
+      );
+    }, 5000);
+
+    setGpsInterval(interval);
+    toast.success("Live tracking started 🚀");
+
+  } catch (error) {
+    console.error("Start trip error:", error);
+    toast.error("Failed to start trip.");
+  }
+};
+
+// ...
+
+const stopLiveTrip = () => {
+  if (gpsInterval) {
+    clearInterval(gpsInterval);
+    setGpsInterval(null);
+  }
+  setLiveTripId(null);
+  toast.info("Live tracking stopped.");
+};
 
   return (
     <div className="panel-wrapper">
@@ -153,10 +217,21 @@ export default function BusPanel() {
                         <div className="mobile-label">Trip Timings</div>
                         <div className="timing-badges">
                           {route.trips.map((trip, idx) => (
-                            <span key={idx} className="timing-badge">
-                              <FaClock className="me-1 text-danger" size={12} /> {trip.start_time?.slice(0, 5)}
-                            </span>
-                          ))}
+  <div key={idx} className="trip-row">
+    <span className="timing-badge">
+      <FaClock className="me-1 text-danger" size={12} />
+      {trip.start_time?.slice(0, 5)}
+    </span>
+
+    <div className="trip-action">
+      {liveTripId === trip.id ? (
+        <button className="btn-stop-trip" onClick={stopLiveTrip}>Stop</button>
+      ) : (
+        <button className="btn-start-trip" onClick={() => startLiveTrip(trip.id)}>Start Trip</button>
+      )}
+    </div>
+  </div>
+))}
                         </div>
                       </div>
 

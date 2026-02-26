@@ -59,4 +59,28 @@ export const getUserTicketsAPI = () => api.get('/api/bookings/my-tickets/');
 // CHATBOT
 export const chatBotAPI = (question, language = "en") => api.post('/api/chatbot/chat/', { question, language });
 
+
+// ================= LIVE TRIP TRACKING =================
+
+// Start trip
+export const startTripAPI = (tripId) =>
+  api.post('/api/routes/start-trip/', { trip_id: tripId });
+
+// Update GPS
+export const updateBusLocationAPI = (tripId, latitude, longitude) =>
+  api.post('/api/routes/update-location/', {
+    trip_id: tripId,
+    latitude,
+    longitude,
+  });
+
+// Get live trip status
+export const getLiveTripStatusAPI = (tripId) =>
+  api.get(`/api/routes/live-status/${tripId}/`);
+
+
+
+
+
+
 export default api;

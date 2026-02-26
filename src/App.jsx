@@ -22,6 +22,8 @@ import Preload from './components/Preload';
 import MyTickets from './components/MyTickets';
 import MyBuses from './components/MyBuses';
 
+import LiveTrackPage from "./components/TimeLine";
+import TimeLine from './components/TimeLine';
 function App() {
 
   const [preload, setPreload] = useState(true)
@@ -58,6 +60,7 @@ function App() {
           <Route path="/bus-tickets" element={<BusTickets />} />
           <Route path="/chatbot" element={<ChatBoat />} />
 
+          <Route path="/track/:tripId" element={<TimeLine />} />
         </Routes>
       </BrowserRouter>
 

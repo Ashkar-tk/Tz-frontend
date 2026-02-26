@@ -148,7 +148,7 @@
 .disabled-btn { background: #bdbdbd; cursor: not-allowed; box-shadow: none; }
 
 /* Timeline Modal Fixes */
-.modal-overlay {
+/* .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 15px;
 }
@@ -161,18 +161,18 @@
     display: flex; 
     justify-content: space-between; 
     align-items: center; 
-}
+} */
 .close-btn { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #999; }
 .modal-body-custom { padding: 1.5rem; max-height: 450px; overflow-y: auto; }
 
-.timeline-item { display: flex; gap: 15px; }
+/* .timeline-item { display: flex; gap: 15px; }
 .timeline-visual { display: flex; flex-direction: column; align-items: center; width: 20px; }
 .dot { width: 12px; height: 12px; border-radius: 50%; z-index: 2; margin-top: 6px; }
 .line { width: 2px; flex-grow: 1; background: #e0e0e0; margin: 4px 0; }
 .timeline-text { padding-bottom: 20px; flex: 1; }
-.stop-name { font-weight: 600; font-size: 1rem; color: #333; }
+.stop-name { font-weight: 600; font-size: 1rem; color: #333; } */
 .stop-name.secondary { color: var(--text-muted); font-weight: 500; }
-.stop-time { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; display: block; }
+/* .stop-time { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; display: block; } */
 
 /* Booking Modal Elements */
 .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
@@ -214,3 +214,29 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+
+/* eta */
+
+.timeline-container {
+    position: relative;
+}
+
+.moving-bus {
+    position: absolute;
+    left: -5px;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--brand-red);
+    transition: top 4.8s linear;
+    z-index: 5;
+}
+
+.eta-box {
+    margin-top: 15px;
+    padding: 10px;
+    background: #fff3f3;
+    border-radius: 10px;
+    font-weight: 600;
+    text-align: center;
+}
